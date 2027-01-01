@@ -25,6 +25,18 @@ jobs:
       - name: Build mod
         run: gradle build --no-daemon
 
+      - name: Dump pipeline API (debug)
+        if: always()
+        run: |
+          for j in $(find ~/.gradle/caches -name "*.jar" 2>/dev/null | grep -i -e minecraft-merged -e blaze3d); do
+            unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -i -E 'RenderPipelines?\.class$|RenderPipeline\$Builder\.class$|DepthTest.*\.class$' | while read c; do
+              n=$(echo "$c" | sed 's/\.class$//; s#/#.#g')
+              echo "== $n"
+              javap -cp "$j" "$n" 2>/dev/null | grep -i -e 'depth' -e 'debug' -e 'filled' -e 'line' -e 'quad' -e 'static' | head -80
+            done
+          done
+          true
+
       - uses: actions/upload-artifact@v4
         with:
           name: blockmarker
