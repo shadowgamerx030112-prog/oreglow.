@@ -22,18 +22,7 @@ jobs:
       - name: Build mod
         run: gradle build --no-daemon
 
-      - name: Dump worldgen classes (debug)
-        if: always()
-        run: |
-          for j in $(find ~/.gradle/caches -name "*.jar" 2>/dev/null | grep -i -e minecraft-merged); do
-            unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -E '^net/minecraft/(world/gen|world/biome|registry/RegistryWrapper|server/world/ServerWorld|world/chunk)' | grep -E '\.class$' | grep -v -E '\$[0-9]' | sed 's/\.class$//' | sort > /tmp/gen_classes.txt
-            wc -l /tmp/gen_classes.txt
-            cat /tmp/gen_classes.txt | head -400
-          done
-          true
-
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: oreglow
           path: build/libs/*.jar
