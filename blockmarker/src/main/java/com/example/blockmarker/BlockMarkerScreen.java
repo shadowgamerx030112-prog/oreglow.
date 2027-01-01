@@ -113,7 +113,7 @@ public class BlockMarkerScreen extends Screen {
 
         List<BlockMarkerConfig.Marker> markers = BlockMarkerConfig.data.markers;
         MinecraftClient mc = MinecraftClient.getInstance();
-        Vec3d playerPos = mc.player != null ? mc.player.getPos() : null;
+        Vec3d playerPos = mc.player != null ? new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ()) : null;
         int start = page * ROWS;
         for (int i = 0; i < ROWS && start + i < markers.size(); i++) {
             BlockMarkerConfig.Marker mk = markers.get(start + i);

@@ -55,7 +55,7 @@ public class BlockMarkerClient implements ClientModInitializer {
         VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
         Matrix4f m = matrices.peek().getPositionMatrix();
         MinecraftClient mc = MinecraftClient.getInstance();
-        Vec3d playerPos = mc.player != null ? mc.player.getPos() : null;
+        Vec3d playerPos = mc.player != null ? new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ()) : null;
 
         for (BlockMarkerConfig.Marker mk : markers) {
             double x0 = mk.x - cam.x;
