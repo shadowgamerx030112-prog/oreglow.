@@ -1,6 +1,7 @@
 package com.example.blockmarker;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.minecraft.client.MinecraftClient;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
@@ -53,6 +54,8 @@ public class BlockMarkerClient implements ClientModInitializer {
         VertexConsumer fill = consumers.getBuffer(RenderLayers.debugFilledBox());
         VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
         Matrix4f m = matrices.peek().getPositionMatrix();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        Vec3d playerPos = mc.player != null ? mc.player.getPos() : null;
 
         for (BlockMarkerConfig.Marker mk : markers) {
             double x0 = mk.x - cam.x;
@@ -61,7 +64,8 @@ public class BlockMarkerClient implements ClientModInitializer {
             double x1 = x0 + 1;
             double y1 = y0 + 1;
             double z1 = z0 + 1;
-            int c = mk.color;
+            boolean near = playerPos != null && BlockMarkerConfig.isNear(mk, playerPos);
+            int c = near ? BlockMarkerConfig.NEAR_COLOR : mk.color;
 
             face(fill, m, c, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1); // низ
             face(fill, m, c, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0); // верх

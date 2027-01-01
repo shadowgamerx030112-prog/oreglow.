@@ -3,6 +3,7 @@ package com.example.blockmarker;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import net.fabricmc.loader.api.FabricLoader;
+import net.minecraft.util.math.Vec3d;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -14,6 +15,10 @@ import java.util.List;
 
 public final class BlockMarkerConfig {
     public static final int DEFAULT_COLOR = 0x66FF0000;
+    /** Цвет метки, когда игрок рядом (ARGB). */
+    public static final int NEAR_COLOR = 0x6600FF00;
+    /** Радиус в блоках, в котором метка становится зелёной. */
+    public static final double NEAR_RANGE = 2.0;
 
     public static final class Marker {
         public int x;
@@ -39,6 +44,14 @@ public final class BlockMarkerConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static Data data = new Data();
+
+    /** Игрок находится в радиусе метки (расстояние до центра блока). */
+    public static boolean isNear(Marker mk, Vec3d pos) {
+        double dx = mk.x + 0.5 - pos.x;
+        double dy = mk.y + 0.5 - pos.y;
+        double dz = mk.z + 0.5 - pos.z;
+        return dx * dx + dy * dy + dz * dz <= NEAR_RANGE * NEAR_RANGE;
+    }
 
     private BlockMarkerConfig() {
     }
