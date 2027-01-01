@@ -3,15 +3,16 @@ package com.example.oreglow;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
-import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderEvents;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.RenderLayer;
+import net.minecraft.client.render.RenderLayers;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.VertexRendering;
+import net.minecraft.util.shape.VoxelShapes;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.client.world.ClientWorld;
@@ -68,7 +69,7 @@ public class OreGlowClient implements ClientModInitializer {
         });
 
         WorldRenderEvents.AFTER_ENTITIES.register(ctx ->
-                render(ctx.camera().getPos(), ctx.matrixStack(), ctx.consumers()));
+                render(ctx.gameRenderer().getCamera().getCameraPos(), ctx.matrices(), ctx.consumers()));
     }
 
     public static void clearColorCache() {
@@ -123,19 +124,12 @@ public class OreGlowClient implements ClientModInitializer {
         if (list.isEmpty()) {
             return;
         }
-        VertexConsumer lines = consumers.getBuffer(RenderLayer.getLines());
-        MatrixStack.Entry entry = matrices.peek();
+        VertexConsumer lines = consumers.getBuffer(RenderLayers.lines());
         for (Hit hit : list) {
             BlockPos p = hit.pos();
-            Box box = new Box(p.getX(), p.getY(), p.getZ(), p.getX() + 1, p.getY() + 1, p.getZ() + 1)
-                    .expand(0.003)
-                    .offset(-cam.x, -cam.y, -cam.z);
-            int c = hit.color();
-            VertexRendering.drawBox(entry, lines, box,
-                    ((c >> 16) & 0xFF) / 255f,
-                    ((c >> 8) & 0xFF) / 255f,
-                    (c & 0xFF) / 255f,
-                    1f);
+            VertexRendering.drawOutline(matrices, lines, VoxelShapes.cuboid(0, 0, 0, 1, 1, 1),
+                    p.getX() - cam.x, p.getY() - cam.y, p.getZ() - cam.z,
+                    hit.color(), 2f);
         }
     }
 }

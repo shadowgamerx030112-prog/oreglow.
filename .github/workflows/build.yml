@@ -22,21 +22,7 @@ jobs:
       - name: Build mod
         run: gradle build --no-daemon
 
-      - name: Dump API signatures (debug)
-        if: always()
-        run: |
-          for j in $(find ~/.gradle/caches -name "*.jar" 2>/dev/null | grep -i -e minecraft-merged); do
-            for c in net/minecraft/client/render/RenderLayers net/minecraft/util/shape/VoxelShapes net/minecraft/client/render/GameRenderer net/minecraft/client/render/Camera net/minecraft/client/render/VertexRendering; do
-              if unzip -l "$j" 2>/dev/null | grep -q "$c.class"; then
-                echo "== $c"
-                javap -cp "$j" "$(echo $c | tr / .)" 2>/dev/null | grep -i -e 'line' -e 'cuboid' -e 'getCamera' -e 'getPos' -e 'getCameraPos' -e 'drawOutline' -e 'Camera ' -e 'class ' | head -40
-              fi
-            done
-          done
-          true
-
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: oreglow
           path: build/libs/*.jar
