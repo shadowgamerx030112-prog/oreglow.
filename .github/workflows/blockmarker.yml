@@ -25,21 +25,7 @@ jobs:
       - name: Build mod
         run: gradle build --no-daemon
 
-      - name: Dump fill API (debug)
-        if: always()
-        run: |
-          for j in $(find ~/.gradle/caches -name "*.jar" 2>/dev/null | grep -i -e minecraft-merged); do
-            for c in net/minecraft/client/render/VertexRendering net/minecraft/client/render/RenderLayers net/minecraft/client/render/RenderPipelines; do
-              if unzip -l "$j" 2>/dev/null | grep -q "$c.class"; then
-                echo "== $c"
-                javap -cp "$j" "$(echo $c | tr / .)" 2>/dev/null | grep -i -e filled -e quad -e debug -e box -e translucent -e 'class ' | head -60
-              fi
-            done
-          done
-          true
-
       - uses: actions/upload-artifact@v4
-        if: always()
         with:
           name: blockmarker
           path: blockmarker/build/libs/*.jar
