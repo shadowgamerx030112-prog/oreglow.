@@ -37,6 +37,8 @@ public final class OreGlowConfig {
     public static final class Data {
         public boolean highlightEnabled = true;
         public int radius = 32;
+        /** Сид мира, введённый игроком (для будущей генерации руд). */
+        public String seed = "";
         public Map<String, OreEntry> ores = new TreeMap<>();
     }
 

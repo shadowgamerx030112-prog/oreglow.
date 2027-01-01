@@ -4,6 +4,7 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.widget.ButtonWidget;
+import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 
 import java.util.ArrayList;
@@ -18,6 +19,7 @@ public class OreGlowScreen extends Screen {
     private final Screen parent;
     private final int page;
     private final List<String> keys;
+    private TextFieldWidget seedField;
 
     public OreGlowScreen(Screen parent, int page) {
         super(Text.literal("Ore Glow"));
@@ -72,9 +74,22 @@ public class OreGlowScreen extends Screen {
                 .dimensions(cx + 90, navY, 60, 20).build());
         addDrawableChild(ButtonWidget.builder(Text.literal("Готово"), b -> close())
                 .dimensions(cx - 60, navY + 30, 120, 20).build());
+
+        seedField = new TextFieldWidget(textRenderer, cx - 100, navY + 56, 200, 20, Text.literal("Сид"));
+        seedField.setMaxLength(32);
+        seedField.setPlaceholder(Text.literal("Сид мира"));
+        seedField.setText(data.seed);
+        addDrawableChild(seedField);
+    }
+
+    private void syncSeed() {
+        if (seedField != null) {
+            OreGlowConfig.data.seed = seedField.getText().trim();
+        }
     }
 
     private void open(int newPage) {
+        syncSeed();
         MinecraftClient.getInstance().setScreen(new OreGlowScreen(parent, newPage));
     }
 
@@ -90,6 +105,7 @@ public class OreGlowScreen extends Screen {
 
     @Override
     public void close() {
+        syncSeed();
         OreGlowConfig.save();
         OreGlowClient.clearColorCache();
         MinecraftClient.getInstance().setScreen(parent);
