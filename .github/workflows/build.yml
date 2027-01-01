@@ -22,7 +22,30 @@ jobs:
       - name: Build mod
         run: gradle build --no-daemon
 
+      - name: Dump API signatures (debug)
+        if: always()
+        run: |
+          echo "=== Fabric WorldRender classes ==="
+          for j in $(find ~/.gradle/caches -name "*.jar" -path "*fabric*" 2>/dev/null); do
+            unzip -l "$j" 2>/dev/null | awk '{print $4}' | grep -E 'WorldRender.*\.class$' | while read c; do
+              n=$(echo "$c" | sed 's/\.class$//; s#/#.#g')
+              echo "== $n  ($j)"
+              javap -cp "$j" "$n" 2>/dev/null | head -60
+            done
+          done
+          echo "=== Minecraft RenderLayer / VertexRendering ==="
+          for j in $(find ~/.gradle/caches -name "*.jar" 2>/dev/null | grep -i -e minecraft -e merged -e client); do
+            for c in net/minecraft/client/render/RenderLayer net/minecraft/client/render/VertexRendering; do
+              if unzip -l "$j" 2>/dev/null | grep -q "$c.class"; then
+                echo "== $c ($j)"
+                javap -cp "$j" "$(echo $c | tr / .)" 2>/dev/null | grep -i -e line -e drawBox -e Layer | head -60
+              fi
+            done
+          done
+          true
+
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: oreglow
           path: build/libs/*.jar
