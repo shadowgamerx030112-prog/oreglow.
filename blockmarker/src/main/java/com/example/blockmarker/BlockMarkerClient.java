@@ -33,6 +33,9 @@ public class BlockMarkerClient implements ClientModInitializer {
                 "key.blockmarker.open", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_K, KeyBinding.Category.MISC));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
+            if (client.player != null) {
+                BlockMarkerConfig.updateFound(new Vec3d(client.player.getX(), client.player.getY(), client.player.getZ()));
+            }
             while (openKey.wasPressed()) {
                 if (client.currentScreen == null) {
                     client.setScreen(new BlockMarkerScreen(null, 0));
@@ -65,14 +68,21 @@ public class BlockMarkerClient implements ClientModInitializer {
             double y1 = y0 + 1;
             double z1 = z0 + 1;
             boolean near = playerPos != null && BlockMarkerConfig.isNear(mk, playerPos);
+            // Когда игрок стоит внутри блока, заливка закрыла бы весь экран, поэтому рисуем только контур.
+            boolean inside = playerPos != null
+                    && Math.floor(playerPos.x) == mk.x
+                    && Math.floor(playerPos.y) == mk.y
+                    && Math.floor(playerPos.z) == mk.z;
             int c = near ? BlockMarkerConfig.NEAR_COLOR : mk.color;
 
-            face(fill, m, c, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1); // низ
-            face(fill, m, c, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0); // верх
-            face(fill, m, c, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0); // север
-            face(fill, m, c, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1); // юг
-            face(fill, m, c, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0); // запад
-            face(fill, m, c, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1); // восток
+            if (!inside) {
+                face(fill, m, c, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1); // низ
+                face(fill, m, c, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0); // верх
+                face(fill, m, c, x0, y0, z0, x0, y1, z0, x1, y1, z0, x1, y0, z0); // север
+                face(fill, m, c, x0, y0, z1, x1, y0, z1, x1, y1, z1, x0, y1, z1); // юг
+                face(fill, m, c, x0, y0, z0, x0, y0, z1, x0, y1, z1, x0, y1, z0); // запад
+                face(fill, m, c, x1, y0, z0, x1, y1, z0, x1, y1, z1, x1, y0, z1); // восток
+            }
 
             VertexRendering.drawOutline(matrices, lines, VoxelShapes.cuboid(0, 0, 0, 1, 1, 1),
                     x0, y0, z0, 0xFF000000 | (c & 0xFFFFFF), 2f);

@@ -7,7 +7,6 @@ import net.minecraft.client.gui.widget.ButtonWidget;
 import net.minecraft.client.gui.widget.TextFieldWidget;
 import net.minecraft.text.Text;
 import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
 
 import java.util.List;
 
@@ -112,16 +111,15 @@ public class BlockMarkerScreen extends Screen {
         ctx.drawCenteredTextWithShadow(textRenderer, title, cx, 6, 0xFFFFFF);
 
         List<BlockMarkerConfig.Marker> markers = BlockMarkerConfig.data.markers;
-        MinecraftClient mc = MinecraftClient.getInstance();
-        Vec3d playerPos = mc.player != null ? new Vec3d(mc.player.getX(), mc.player.getY(), mc.player.getZ()) : null;
         int start = page * ROWS;
         for (int i = 0; i < ROWS && start + i < markers.size(); i++) {
             BlockMarkerConfig.Marker mk = markers.get(start + i);
             int y = TOP + i * ROW_H;
-            boolean near = playerPos != null && BlockMarkerConfig.isNear(mk, playerPos);
-            int color = near ? 0x55FF55 : 0xFFFFFF;
+            // Точка: зелёная — игрок уже подходил к метке, красная — ещё нет.
+            int dot = mk.found ? 0xFF00FF00 : 0xFFFF3030;
+            ctx.fill(cx - 162, y + 7, cx - 154, y + 15, dot);
             ctx.drawTextWithShadow(textRenderer,
-                    Text.literal(mk.x + ", " + mk.y + ", " + mk.z), cx - 150, y + 6, color);
+                    Text.literal(mk.x + ", " + mk.y + ", " + mk.z), cx - 150, y + 6, 0xFFFFFF);
         }
 
         ctx.drawCenteredTextWithShadow(textRenderer,

@@ -16,7 +16,7 @@ import java.util.List;
 public final class BlockMarkerConfig {
     public static final int DEFAULT_COLOR = 0x66FF0000;
     /** Цвет метки, когда игрок рядом (ARGB). */
-    public static final int NEAR_COLOR = 0x6600FF00;
+    public static final int NEAR_COLOR = 0x4400FF00;
     /** Радиус в блоках, в котором метка становится зелёной. */
     public static final double NEAR_RANGE = 2.0;
 
@@ -25,6 +25,8 @@ public final class BlockMarkerConfig {
         public int y;
         public int z;
         public int color = DEFAULT_COLOR;
+        /** Игрок хоть раз подходил к метке (запоминается). */
+        public boolean found;
 
         public Marker() {
         }
@@ -44,6 +46,20 @@ public final class BlockMarkerConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public static Data data = new Data();
+
+    /** Отмечает метки, к которым игрок подошёл, и сохраняет изменения. */
+    public static void updateFound(Vec3d pos) {
+        boolean changed = false;
+        for (Marker mk : data.markers) {
+            if (!mk.found && isNear(mk, pos)) {
+                mk.found = true;
+                changed = true;
+            }
+        }
+        if (changed) {
+            save();
+        }
+    }
 
     /** Игрок находится в радиусе метки (расстояние до центра блока). */
     public static boolean isNear(Marker mk, Vec3d pos) {
