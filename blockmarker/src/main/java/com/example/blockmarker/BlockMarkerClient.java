@@ -73,7 +73,7 @@ public class BlockMarkerClient implements ClientModInitializer {
                     && Math.floor(playerPos.x) == mk.x
                     && Math.floor(playerPos.y) == mk.y
                     && Math.floor(playerPos.z) == mk.z;
-            int c = near ? BlockMarkerConfig.NEAR_COLOR : mk.color;
+            int c = mk.found ? BlockMarkerConfig.NEAR_COLOR : mk.color;
 
             if (!inside) {
                 face(fill, m, c, x0, y0, z0, x1, y0, z0, x1, y0, z1, x0, y0, z1); // низ
